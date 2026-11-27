@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(#{equipment.title} + ' ' + ${equipment.inventoryNumber}, ~{::section})}">
+<section>
+    <div class="page-header">
+        <div>
+            <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.25rem;">
+                <h1 class="page-title" style="margin-bottom:0;" th:text="${equipment.name}">Device Name</h1>
+                <span class="badge" th:classappend="'badge-' + ${equipment.status.name().toLowerCase()}"
+                      th:text="#{${'EquipmentStatus.' + equipment.status.name()}}">STATUS</span>
+                <span class="badge badge-role" th:text="#{${'EquipmentType.' + equipment.type.name()}}">TYPE</span>
+            </div>
+            <div style="color:var(--text-secondary); font-size:0.85rem;">
+                <span th:text="#{equipment.inventory_number}">Inv</span>: <strong th:text="${equipment.inventoryNumber}">EQ-1001</strong> ·
+                <span th:text="#{equipment.serial_number}">Serial</span>: <code th:text="${equipment.serialNumber}">SN123</code>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:0.5rem;">
+            <a th:href="@{/tickets/new(equipmentId=${equipment.id})}" class="btn btn-primary btn-sm" th:text="#{tickets.new_button}">+ New Ticket</a>
+            <a sec:authorize="hasAnyRole('ADMIN', 'MANAGER')" th:href="@{/equipment/{id}/edit(id=${equipment.id})}" class="btn btn-secondary btn-sm" th:text="#{tickets.edit}">Edit</a>
+            <form sec:authorize="hasAnyRole('ADMIN', 'MANAGER')" th:if="${equipment.status.name() != 'DECOMMISSIONED'}"
+                  method="post" th:action="@{/equipment/{id}/decommission(id=${equipment.id})}">
+                <button type="submit" class="btn btn-danger btn-sm"
+                        th:data-confirm="#{equipment.decommission_confirm}"
+                        th:text="#{equipment.decommission}">Decommission</button>
+            </form>
+            <a th:href="@{/equipment}" class="btn btn-secondary btn-sm" th:text="#{error.back}">Back</a>
+        </div>
+    </div>
+
+    <div class="card" style="max-width:720px;">
+        <h3 style="font-size:1.1rem; font-weight:600; margin-bottom:1rem;" th:text="#{ticket.details.info}">Information</h3>
+        <dl style="display:grid; grid-template-columns: 180px 1fr; gap:0.75rem; font-size:0.9rem;">
+            <dt style="color:var(--text-secondary);" th:text="#{equipment.location}">Location</dt>
+            <dd style="font-weight:600;" th:text="${equipment.location}">Room 101</dd>
+
+            <dt style="color:var(--text-secondary);" th:text="#{equipment.owner}">Owner</dt>
+            <dd style="font-weight:600;" th:text="${equipment.ownerName != null ? equipment.ownerName : #messages.msg('equipment.unassigned')}">Owner</dd>
+
+            <dt style="color:var(--text-secondary);" th:text="#{equipment.purchased_at}">Purchased</dt>
+            <dd th:text="${equipment.purchasedAt != null ? #temporals.format(equipment.purchasedAt, 'dd.MM.yyyy') : '—'}">Date</dd>
+
+            <dt style="color:var(--text-secondary);">Обновлено / Updated</dt>
+            <dd th:text="${#temporals.format(equipment.updatedAt, 'dd.MM.yyyy HH:mm')}">Date</dd>
+        </dl>
+    </div>
+</section>
+</html>

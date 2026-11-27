@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(#{ticket.details.title} + ' ' + ${detail.ticket.ticketNumber}, ~{::section})}">
+<section>
+    <div class="page-header">
+        <div>
+            <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.25rem;">
+                <h1 class="page-title" style="margin-bottom:0;" th:text="${detail.ticket.ticketNumber} + ': ' + ${detail.ticket.title}">WT-0001: Issue</h1>
+                <span class="badge" th:classappend="'badge-' + ${detail.ticket.status.name().toLowerCase()}"
+                      th:text="#{${'TicketStatus.' + detail.ticket.status.name()}}">STATUS</span>
+                <span class="badge" th:classappend="'badge-priority-' + ${detail.ticket.priority.name().toLowerCase()}"
+                      th:text="#{${'TicketPriority.' + detail.ticket.priority.name()}}">PRIORITY</span>
+            </div>
+            <div style="color:var(--text-secondary); font-size:0.85rem;">
+                <span th:text="#{tickets.created}">Created</span>:
+                <span th:text="${#temporals.format(detail.ticket.createdAt, 'dd.MM.yyyy HH:mm')}">Date</span> ·
+                <span th:text="#{tickets.reporter}">Reporter</span>:
+                <strong th:text="${detail.ticket.reporterName}">Reporter</strong>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:0.5rem;">
+            <a th:href="@{/tickets/{id}/edit(id=${detail.ticket.id})}" class="btn btn-secondary btn-sm"
+               th:if="${detail.ticket.status.name() == 'NEW' or #authorization.expression('hasAnyRole(''ADMIN'', ''MANAGER'')')}"
+               th:text="#{tickets.edit}">Edit</a>
+            <a th:href="@{/tickets}" class="btn btn-secondary btn-sm" th:text="#{error.back}">Back</a>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div>
+            <div class="card">
+                <h3 style="font-size:1.1rem; font-weight:600; margin-bottom:0.75rem;" th:text="#{ticket.description}">Description</h3>
+                <p style="white-space:pre-wrap; color:var(--text-primary);" th:text="${detail.ticket.description}">Issue description</p>
+
+                <div th:if="${detail.ticket.resolutionSummary}" style="margin-top:1.5rem; padding:1rem; background:var(--success-bg); border-radius:var(--radius-sm);">
+                    <strong style="color:var(--success);" th:text="#{ticket.details.resolution}">Resolution Summary</strong>
+                    <p style="margin-top:0.35rem; color:#14532d; white-space:pre-wrap;" th:text="${detail.ticket.resolutionSummary}">Summary</p>
+                </div>
+            </div>
+
+            <!-- Workflow status change panel -->
+            <div class="card" th:if="${!detail.allowedTransitions.empty}">
+                <h3 style="font-size:1.1rem; font-weight:600; margin-bottom:1rem;" th:text="#{ticket.action.change_status_title}">Change Status</h3>
+                <form method="post" th:action="@{/tickets/{id}/status(id=${detail.ticket.id})}">
+                    <input type="hidden" name="version" th:value="${detail.ticket.version}">
+
+                    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:flex-end;">
+                        <div class="form-group" style="min-width:220px; margin-bottom:0;">
+                            <label class="form-label" for="targetStatusSelect" th:text="#{tickets.status}">Target Status</label>
+                            <select class="form-control" id="targetStatusSelect" name="targetStatus" required>
+                                <option th:each="st : ${detail.allowedTransitions}" th:value="${st}"
+                                        th:text="#{${'TicketStatus.' + st.name()}}">STATUS</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="flex:1; min-width:240px; margin-bottom:0;">
+                            <label class="form-label" for="statusCommentInput" th:text="#{ticket.action.status_comment}">Comment</label>
+                            <input class="form-control" type="text" id="statusCommentInput" name="comment"
+                                   placeholder="Обязательно при завершении / Optional note...">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" th:text="#{ticket.action.apply_status}">Apply</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Comments section -->
+            <div class="card">
+                <h3 style="font-size:1.1rem; font-weight:600;" th:text="#{ticket.details.comments}">Comments</h3>
+
+                <div class="comment-list">
+                    <div th:each="c : ${detail.comments}" class="comment-item"
+                         th:classappend="${c.internalNote ? 'internal' : ''}">
+                        <div class="comment-header">
+                            <div>
+                                <strong th:text="${c.authorName}">Author</strong>
+                                <span class="badge badge-role" th:text="#{${'Role.' + c.authorRole.name()}}">ROLE</span>
+                                <span th:if="${c.internalNote}" class="badge badge-in_maintenance" style="margin-left:0.5rem;"
+                                      th:text="#{ticket.details.internal_note}">Internal</span>
+                            </div>
+                            <span th:text="${#temporals.format(c.createdAt, 'dd.MM.yyyy HH:mm')}">Date</span>
+                        </div>
+                        <p style="white-space:pre-wrap; margin-top:0.35rem;" th:text="${c.body}">Comment text</p>
+                    </div>
+
+                    <div th:if="${detail.comments.empty}" style="color:var(--text-secondary); font-size:0.9rem;" th:text="#{ticket.details.no_comments}">
+                        No comments yet.
+                    </div>
+                </div>
+
+                <form method="post" th:action="@{/tickets/{id}/comments(id=${detail.ticket.id})}" th:object="${commentForm}" style="margin-top:1rem; border-top:1px solid var(--border); padding-top:1rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="commentBody" th:text="#{ticket.details.add_comment}">Add Comment</label>
+                        <textarea class="form-control" id="commentBody" rows="3" th:field="*{body}" required></textarea>
+                    </div>
+
+                    <div sec:authorize="hasAnyRole('ADMIN', 'MANAGER', 'ENGINEER')" style="display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem;">
+                        <input type="checkbox" id="internalNoteCheck" th:field="*{internalNote}">
+                        <label for="internalNoteCheck" style="font-size:0.85rem; color:var(--text-secondary);" th:text="#{ticket.details.internal_note}">Internal note</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-secondary btn-sm" th:text="#{ticket.details.send_comment}">Send</button>
+                </form>
+            </div>
+        </div>
+
+        <div>
+            <!-- Details & Assign card -->
+            <div class="card">
+                <h3 style="font-size:1.1rem; font-weight:600; margin-bottom:1rem;" th:text="#{ticket.details.info}">Information</h3>
+
+                <div style="display:flex; flex-direction:column; gap:0.75rem; font-size:0.9rem;">
+                    <div>
+                        <span style="color:var(--text-secondary);" th:text="#{tickets.equipment}">Equipment</span>:
+                        <div>
+                            <a th:href="@{/equipment/{id}(id=${detail.ticket.equipmentId})}" style="font-weight:600;"
+                               th:text="${detail.ticket.equipmentName}">PC</a>
+                            <div style="font-size:0.8rem; color:var(--text-muted);" th:text="${detail.ticket.equipmentInventoryNumber}">INV</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span style="color:var(--text-secondary);" th:text="#{tickets.assignee}">Assignee</span>:
+                        <div style="font-weight:600;" th:text="${detail.ticket.assigneeName != null ? detail.ticket.assigneeName : #messages.msg('tickets.unassigned')}">Assignee</div>
+                    </div>
+
+                    <div sec:authorize="hasAnyRole('ADMIN', 'MANAGER')" th:if="${detail.ticket.status.name() != 'CLOSED'}" style="margin-top:0.5rem; padding-top:0.75rem; border-top:1px dashed var(--border);">
+                        <form method="post" th:action="@{/tickets/{id}/assign(id=${detail.ticket.id})}">
+                            <input type="hidden" name="version" th:value="${detail.ticket.version}">
+                            <div class="form-group" style="margin-bottom:0.5rem;">
+                                <label class="form-label" th:text="#{ticket.action.assign_title}">Assign Engineer</label>
+                                <select class="form-control" name="engineerId" required>
+                                    <option value="" th:text="#{ticket.action.select_engineer}">Select Engineer</option>
+                                    <option th:each="eng : ${engineers}" th:value="${eng.id}" th:text="${eng.fullName}"
+                                            th:selected="${eng.id == detail.ticket.assigneeId}"></option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm" style="width:100%; justify-content:center;" th:text="#{ticket.action.assign_button}">Assign</button>
+                        </form>
+                    </div>
+
+                    <div th:if="${detail.ticket.resolvedAt}" style="font-size:0.8rem; color:var(--text-secondary);">
+                        Resolved: <span th:text="${#temporals.format(detail.ticket.resolvedAt, 'dd.MM.yyyy HH:mm')}">Date</span>
+                    </div>
+
+                    <div th:if="${detail.ticket.closedAt}" style="font-size:0.8rem; color:var(--text-secondary);">
+                        Closed: <span th:text="${#temporals.format(detail.ticket.closedAt, 'dd.MM.yyyy HH:mm')}">Date</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Trail -->
+            <div class="card" sec:authorize="hasAnyRole('ADMIN', 'MANAGER', 'ENGINEER')">
+                <h3 style="font-size:1.1rem; font-weight:600; margin-bottom:1rem;" th:text="#{ticket.details.history}">Audit Trail</h3>
+                <div class="audit-timeline">
+                    <div class="audit-point" th:each="a : ${detail.auditLogs}">
+                        <div style="font-weight:600;" th:text="#{${'AuditAction.' + a.action.name()}}">ACTION</div>
+                        <div style="font-size:0.85rem;" th:if="${a.details}" th:text="${a.details}">Details</div>
+                        <div style="font-size:0.8rem; color:var(--text-secondary);" th:if="${a.oldValue != null or a.newValue != null}">
+                            <code th:text="${a.oldValue != null ? a.oldValue : '—'}">old</code> &rarr;
+                            <code th:text="${a.newValue}">new</code>
+                        </div>
+                        <div style="color:var(--text-muted); font-size:0.75rem; margin-top:0.2rem;">
+                            <span th:text="${a.actorName}">Actor</span> ·
+                            <span th:text="${#temporals.format(a.createdAt, 'dd.MM.yyyy HH:mm:ss')}">Time</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</html>

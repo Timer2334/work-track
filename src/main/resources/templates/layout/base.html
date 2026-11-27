@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(title, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' — WorkTrack'">WorkTrack</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a th:href="@{/dashboard}" class="navbar-brand">
+        <span class="brand-badge">WT</span>
+        <span>WorkTrack</span>
+    </a>
+
+    <ul class="nav-links" sec:authorize="isAuthenticated()">
+        <li><a th:href="@{/dashboard}" th:text="#{nav.dashboard}">Dashboard</a></li>
+        <li><a th:href="@{/tickets}" th:text="#{nav.tickets}">Tickets</a></li>
+        <li><a th:href="@{/equipment}" th:text="#{nav.equipment}">Equipment</a></li>
+        <li sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/users}" th:text="#{nav.users}">Users</a>
+        </li>
+        <li sec:authorize="hasAnyRole('ADMIN', 'MANAGER', 'ENGINEER')">
+            <a th:href="@{/audit}" th:text="#{nav.audit}">Audit</a>
+        </li>
+        <li>
+            <a th:href="@{/swagger-ui.html}" target="_blank" th:text="#{nav.api}">API</a>
+        </li>
+    </ul>
+
+    <div class="nav-user">
+        <div class="lang-switch">
+            <a th:href="@{''(lang='ru')}" class="lang-btn"
+               th:classappend="${#locale.language == 'ru' ? 'active' : ''}">RU</a>
+            <a th:href="@{''(lang='en')}" class="lang-btn"
+               th:classappend="${#locale.language == 'en' ? 'active' : ''}">EN</a>
+        </div>
+
+        <div sec:authorize="isAuthenticated()" class="user-badge">
+            <span th:text="${#authentication.principal.fullName}">User Name</span>
+            <span class="user-role" th:text="${#authentication.principal.role}">ROLE</span>
+        </div>
+
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-secondary btn-sm" th:text="#{nav.logout}">Sign Out</button>
+        </form>
+    </div>
+</nav>
+
+<main class="app-container">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="#{${successMessage}}">Success</div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}">Error</div>
+
+    <th:block th:replace="${content}"></th:block>
+</main>
+
+<footer>
+    <span>WorkTrack © 2026 — <span th:text="#{app.tagline}">Equipment Maintenance Management System</span></span>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

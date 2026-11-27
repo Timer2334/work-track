@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{login.title} + ' — WorkTrack'">Sign In — WorkTrack</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="login-wrapper">
+    <div class="login-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+            <div class="navbar-brand">
+                <span class="brand-badge">WT</span>
+                <span>WorkTrack</span>
+            </div>
+            <div class="lang-switch">
+                <a th:href="@{/login(lang='ru')}" class="lang-btn"
+                   th:classappend="${#locale.language == 'ru' ? 'active' : ''}">RU</a>
+                <a th:href="@{/login(lang='en')}" class="lang-btn"
+                   th:classappend="${#locale.language == 'en' ? 'active' : ''}">EN</a>
+            </div>
+        </div>
+
+        <h2 style="font-size:1.35rem; margin-bottom:0.25rem;" th:text="#{login.title}">Sign In</h2>
+        <p style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:1.5rem;" th:text="#{login.subtitle}">WorkTrack Corporate Portal</p>
+
+        <div th:if="${param.error}" class="alert alert-danger" th:text="#{login.error}">Invalid credentials</div>
+        <div th:if="${param.logout}" class="alert alert-success" th:text="#{login.logout}">Logged out successfully</div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="form-group">
+                <label class="form-label" for="username" th:text="#{login.username}">Username</label>
+                <input class="form-control" type="text" id="username" name="username" required autofocus>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="password" th:text="#{login.password}">Password</label>
+                <input class="form-control" type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:1rem;" th:text="#{login.submit}">Sign In</button>
+        </form>
+
+        <div style="margin-top:2rem; padding-top:1rem; border-top:1px dashed var(--border); font-size:0.8rem; color:var(--text-secondary);">
+            <strong th:text="#{login.demo.title}">Demo Accounts:</strong>
+            <ul style="list-style:none; margin-top:0.5rem; line-height:1.6;">
+                <li><span class="badge badge-role">admin</span> : <code>admin123</code> (<span th:text="#{login.demo.admin}">Admin</span>)</li>
+                <li><span class="badge badge-role">manager</span> : <code>manager123</code> (<span th:text="#{login.demo.manager}">Manager</span>)</li>
+                <li><span class="badge badge-role">engineer1</span> : <code>engineer123</code> (<span th:text="#{login.demo.engineer}">Engineer</span>)</li>
+                <li><span class="badge badge-role">employee1</span> : <code>employee123</code> (<span th:text="#{login.demo.employee}">Employee</span>)</li>
+            </ul>
+        </div>
+    </div>
+</div>
+</body>
+</html>

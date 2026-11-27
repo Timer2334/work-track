@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(#{equipment.title}, ~{::section})}">
+<section>
+    <div class="page-header">
+        <h1 class="page-title" th:text="#{equipment.title}">Equipment Inventory</h1>
+        <a sec:authorize="hasAnyRole('ADMIN', 'MANAGER')" th:href="@{/equipment/new}" class="btn btn-primary" th:text="#{equipment.new_button}">+ Add Equipment</a>
+    </div>
+
+    <form class="filter-bar" method="get" th:action="@{/equipment}">
+        <input type="text" class="form-control" style="max-width:280px;" name="q"
+               th:value="${q}" placeholder="Инв. №, название, серийный №...">
+
+        <select class="form-control" style="max-width:200px;" name="type">
+            <option value="">Все типы / All Types</option>
+            <option th:each="tp : ${types}" th:value="${tp}" th:text="#{${'EquipmentType.' + tp.name()}}"
+                    th:selected="${tp == type}"></option>
+        </select>
+
+        <select class="form-control" style="max-width:200px;" name="status">
+            <option value="">Все статусы / All Statuses</option>
+            <option th:each="st : ${statuses}" th:value="${st}" th:text="#{${'EquipmentStatus.' + st.name()}}"
+                    th:selected="${st == status}"></option>
+        </select>
+
+        <button type="submit" class="btn btn-primary btn-sm" th:text="#{tickets.filter.submit}">Filter</button>
+        <a th:href="@{/equipment}" class="btn btn-secondary btn-sm" th:text="#{tickets.filter.reset}">Reset</a>
+    </form>
+
+    <div class="card" style="padding:0;">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th th:text="#{equipment.inventory_number}">Inv #</th>
+                    <th th:text="#{equipment.name}">Name</th>
+                    <th th:text="#{equipment.type}">Type</th>
+                    <th th:text="#{equipment.serial_number}">Serial #</th>
+                    <th th:text="#{equipment.location}">Location</th>
+                    <th th:text="#{equipment.status}">Status</th>
+                    <th th:text="#{equipment.owner}">Owner</th>
+                    <th th:text="#{tickets.actions}">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="eq : ${page.content}">
+                    <td><a style="font-weight:700;" th:href="@{/equipment/{id}(id=${eq.id})}" th:text="${eq.inventoryNumber}">EQ-1001</a></td>
+                    <td>
+                        <a th:href="@{/equipment/{id}(id=${eq.id})}" style="font-weight:600; color:var(--text-primary);" th:text="${eq.name}">Name</a>
+                    </td>
+                    <td><span class="badge badge-role" th:text="#{${'EquipmentType.' + eq.type.name()}}">TYPE</span></td>
+                    <td><code th:text="${eq.serialNumber}">SN123</code></td>
+                    <td th:text="${eq.location}">Office 301</td>
+                    <td>
+                        <span class="badge" th:classappend="'badge-' + ${eq.status.name().toLowerCase()}"
+                              th:text="#{${'EquipmentStatus.' + eq.status.name()}}">ACTIVE</span>
+                    </td>
+                    <td th:text="${eq.ownerName != null ? eq.ownerName : #messages.msg('equipment.unassigned')}">Owner</td>
+                    <td>
+                        <a th:href="@{/equipment/{id}(id=${eq.id})}" class="btn btn-secondary btn-sm" th:text="#{tickets.view}">View</a>
+                    </td>
+                </tr>
+                <tr th:if="${page.empty}">
+                    <td colspan="8" style="text-align:center; padding:2rem; color:var(--text-secondary);">
+                        Оборудование не найдено / No equipment found
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="pagination" th:if="${page.totalPages > 1}">
+        <a th:if="${page.hasPrevious()}"
+           th:href="@{/equipment(page=${page.number - 1}, size=${page.size}, type=${type}, status=${status}, q=${q})}"
+           class="page-link">&laquo;</a>
+
+        <span th:each="p : ${#numbers.sequence(0, page.totalPages - 1)}">
+            <a th:href="@{/equipment(page=${p}, size=${page.size}, type=${type}, status=${status}, q=${q})}"
+               class="page-link"
+               th:classappend="${p == page.number ? 'active' : ''}"
+               th:text="${p + 1}">1</a>
+        </span>
+
+        <a th:if="${page.hasNext()}"
+           th:href="@{/equipment(page=${page.number + 1}, size=${page.size}, type=${type}, status=${status}, q=${q})}"
+           class="page-link">&raquo;</a>
+    </div>
+</section>
+</html>

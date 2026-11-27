@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(#{users.title}, ~{::section})}">
+<section>
+    <div class="page-header">
+        <h1 class="page-title" th:text="#{users.title}">User Management</h1>
+        <a th:href="@{/admin/users/new}" class="btn btn-primary" th:text="#{users.new_button}">+ Add User</a>
+    </div>
+
+    <div class="card" style="padding:0;">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th th:text="#{users.username}">Username</th>
+                    <th th:text="#{users.full_name}">Full Name</th>
+                    <th th:text="#{users.email}">Email</th>
+                    <th th:text="#{users.department}">Department</th>
+                    <th th:text="#{users.role}">Role</th>
+                    <th th:text="#{users.status}">Status</th>
+                    <th th:text="#{tickets.actions}">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${page.content}">
+                    <td><strong th:text="${u.username}">admin</strong></td>
+                    <td th:text="${u.fullName}">Alexey Smirnov</td>
+                    <td th:text="${u.email}">admin@worktrack.local</td>
+                    <td th:text="${u.department}">IT</td>
+                    <td><span class="badge badge-role" th:text="#{${'Role.' + u.role.name()}}">ADMIN</span></td>
+                    <td>
+                        <span class="badge" th:classappend="${u.enabled ? 'badge-active' : 'badge-decommissioned'}"
+                              th:text="${u.enabled ? #messages.msg('users.enabled') : #messages.msg('users.disabled')}">ACTIVE</span>
+                    </td>
+                    <td style="display:flex; gap:0.35rem;">
+                        <a th:href="@{/admin/users/{id}/edit(id=${u.id})}" class="btn btn-secondary btn-sm" th:text="#{tickets.edit}">Edit</a>
+                        <form method="post" th:action="@{/admin/users/{id}/toggle(id=${u.id})}">
+                            <button type="submit" class="btn btn-secondary btn-sm" th:text="#{users.toggle}">Toggle</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="pagination" th:if="${page.totalPages > 1}">
+        <a th:if="${page.hasPrevious()}"
+           th:href="@{/admin/users(page=${page.number - 1}, size=${page.size})}"
+           class="page-link">&laquo;</a>
+
+        <span th:each="p : ${#numbers.sequence(0, page.totalPages - 1)}">
+            <a th:href="@{/admin/users(page=${p}, size=${page.size})}"
+               class="page-link"
+               th:classappend="${p == page.number ? 'active' : ''}"
+               th:text="${p + 1}">1</a>
+        </span>
+
+        <a th:if="${page.hasNext()}"
+           th:href="@{/admin/users(page=${page.number + 1}, size=${page.size})}"
+           class="page-link">&raquo;</a>
+    </div>
+</section>
+</html>

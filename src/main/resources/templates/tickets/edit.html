@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(#{ticket.edit.title}, ~{::section})}">
+<section>
+    <div class="page-header">
+        <h1 class="page-title" th:text="#{ticket.edit.title}">Edit Ticket</h1>
+        <a th:href="@{/tickets/{id}(id=${ticketId})}" class="btn btn-secondary btn-sm" th:text="#{ticket.cancel}">Cancel</a>
+    </div>
+
+    <div class="card" style="max-width:720px; margin:0 auto;">
+        <form method="post" th:action="@{/tickets/{id}/edit(id=${ticketId})}" th:object="${ticketForm}">
+            <input type="hidden" th:field="*{version}">
+
+            <div class="form-group">
+                <label class="form-label" for="title" th:text="#{tickets.ticket_title}">Title</label>
+                <input class="form-control" type="text" id="title" th:field="*{title}" required maxlength="200">
+                <div class="form-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="equipmentId" th:text="#{tickets.equipment}">Equipment</label>
+                <select class="form-control" id="equipmentId" th:field="*{equipmentId}" required>
+                    <option th:each="eq : ${equipments}" th:value="${eq.id}"
+                            th:text="${eq.name + ' [' + eq.inventoryNumber + '] — ' + eq.location}"></option>
+                </select>
+                <div class="form-error" th:if="${#fields.hasErrors('equipmentId')}" th:errors="*{equipmentId}">Error</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="priority" th:text="#{tickets.priority}">Priority</label>
+                <select class="form-control" id="priority" th:field="*{priority}" required>
+                    <option th:each="pr : ${priorities}" th:value="${pr}"
+                            th:text="#{${'TicketPriority.' + pr.name()}}"></option>
+                </select>
+                <div class="form-error" th:if="${#fields.hasErrors('priority')}" th:errors="*{priority}">Error</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="description" th:text="#{ticket.description}">Description</label>
+                <textarea class="form-control" id="description" rows="5" th:field="*{description}" required></textarea>
+                <div class="form-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1.5rem;">
+                <a th:href="@{/tickets/{id}(id=${ticketId})}" class="btn btn-secondary" th:text="#{ticket.cancel}">Cancel</a>
+                <button type="submit" class="btn btn-primary" th:text="#{ticket.save}">Save</button>
+            </div>
+        </form>
+    </div>
+</section>
+</html>

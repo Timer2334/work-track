@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(#{error.title}, ~{::section})}">
+<section>
+    <div class="card" style="max-width:540px; margin:3rem auto; text-align:center; padding:2.5rem 2rem;">
+        <div style="font-size:3rem; font-weight:800; color:var(--danger); line-height:1;" th:text="${statusCode != null ? statusCode : 500}">500</div>
+        <h2 style="margin-top:0.75rem; font-size:1.4rem;" th:text="#{error.title}">An error occurred</h2>
+        <p style="color:var(--text-secondary); margin:1rem 0 1.5rem;" th:text="${errorMessage != null ? errorMessage : 'Непредвиденная ошибка / Unexpected error'}">Message</p>
+        <a th:href="@{/dashboard}" class="btn btn-primary" th:text="#{error.back}">Go to Dashboard</a>
+    </div>
+</section>
+</html>

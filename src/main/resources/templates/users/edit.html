@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(#{users.edit.title}, ~{::section})}">
+<section>
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" th:text="#{users.edit.title}">Edit User</h1>
+            <div style="font-size:0.9rem; color:var(--text-secondary);">
+                <span th:text="#{users.username}">Username</span>: <strong th:text="${username}">admin</strong>
+            </div>
+        </div>
+        <a th:href="@{/admin/users}" class="btn btn-secondary btn-sm" th:text="#{ticket.cancel}">Cancel</a>
+    </div>
+
+    <div class="card" style="max-width:680px; margin:0 auto;">
+        <form method="post" th:action="@{/admin/users/{id}/edit(id=${userId})}" th:object="${userForm}">
+            <input type="hidden" th:field="*{version}">
+
+            <div class="form-group">
+                <label class="form-label" for="fullName" th:text="#{users.full_name}">Full Name</label>
+                <input class="form-control" type="text" id="fullName" th:field="*{fullName}" required maxlength="120">
+                <div class="form-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Error</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="email" th:text="#{users.email}">Email</label>
+                <input class="form-control" type="email" id="email" th:field="*{email}" required maxlength="150">
+                <div class="form-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <div class="form-group">
+                    <label class="form-label" for="department" th:text="#{users.department}">Department</label>
+                    <input class="form-control" type="text" id="department" th:field="*{department}" required maxlength="100">
+                    <div class="form-error" th:if="${#fields.hasErrors('department')}" th:errors="*{department}">Error</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="role" th:text="#{users.role}">Role</label>
+                    <select class="form-control" id="role" th:field="*{role}" required>
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="#{${'Role.' + r.name()}}"></option>
+                    </select>
+                    <div class="form-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}">Error</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="newPassword" th:text="#{users.new_password_optional}">New Password (optional)</label>
+                <input class="form-control" type="password" id="newPassword" th:field="*{newPassword}" minlength="6">
+                <div class="form-error" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}">Error</div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.5rem;">
+                <input type="checkbox" id="enabledCheck" th:field="*{enabled}">
+                <label for="enabledCheck" class="form-label" style="margin-bottom:0;" th:text="#{users.enabled}">Active</label>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1.5rem;">
+                <a th:href="@{/admin/users}" class="btn btn-secondary" th:text="#{ticket.cancel}">Cancel</a>
+                <button type="submit" class="btn btn-primary" th:text="#{ticket.save}">Save</button>
+            </div>
+        </form>
+    </div>
+</section>
+</html>

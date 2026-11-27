@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(#{tickets.title}, ~{::section})}">
+<section>
+    <div class="page-header">
+        <h1 class="page-title" th:text="#{tickets.title}">Tickets</h1>
+        <a th:href="@{/tickets/new}" class="btn btn-primary" th:text="#{tickets.new_button}">+ New Ticket</a>
+    </div>
+
+    <form class="filter-bar" method="get" th:action="@{/tickets}">
+        <input type="text" class="form-control" style="max-width:280px;" name="q"
+               th:value="${q}" th:placeholder="#{tickets.filter.search_placeholder}">
+
+        <select class="form-control" style="max-width:180px;" name="status">
+            <option value="" th:text="#{tickets.filter.all_statuses}">All Statuses</option>
+            <option th:each="st : ${statuses}" th:value="${st}" th:text="#{${'TicketStatus.' + st.name()}}"
+                    th:selected="${st == status}"></option>
+        </select>
+
+        <select class="form-control" style="max-width:180px;" name="priority">
+            <option value="" th:text="#{tickets.filter.all_priorities}">All Priorities</option>
+            <option th:each="pr : ${priorities}" th:value="${pr}" th:text="#{${'TicketPriority.' + pr.name()}}"
+                    th:selected="${pr == priority}"></option>
+        </select>
+
+        <select class="form-control" style="max-width:200px;" name="assigneeId">
+            <option value="">Все инженеры / All engineers</option>
+            <option th:each="eng : ${engineers}" th:value="${eng.id}" th:text="${eng.fullName}"
+                    th:selected="${eng.id == assigneeId}"></option>
+        </select>
+
+        <button type="submit" class="btn btn-primary btn-sm" th:text="#{tickets.filter.submit}">Filter</button>
+        <a th:href="@{/tickets}" class="btn btn-secondary btn-sm" th:text="#{tickets.filter.reset}">Reset</a>
+    </form>
+
+    <div class="card" style="padding:0;">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th th:text="#{tickets.number}">#</th>
+                    <th th:text="#{tickets.ticket_title}">Title</th>
+                    <th th:text="#{tickets.equipment}">Equipment</th>
+                    <th th:text="#{tickets.reporter}">Reporter</th>
+                    <th th:text="#{tickets.assignee}">Assignee</th>
+                    <th th:text="#{tickets.priority}">Priority</th>
+                    <th th:text="#{tickets.status}">Status</th>
+                    <th th:text="#{tickets.created}">Created</th>
+                    <th th:text="#{tickets.actions}">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${page.content}">
+                    <td><a style="font-weight:700;" th:href="@{/tickets/{id}(id=${t.id})}" th:text="${t.ticketNumber}">WT-0001</a></td>
+                    <td>
+                        <a th:href="@{/tickets/{id}(id=${t.id})}" style="font-weight:600; color:var(--text-primary);" th:text="${t.title}">Title</a>
+                    </td>
+                    <td>
+                        <a th:href="@{/equipment/{id}(id=${t.equipmentId})}" th:text="${t.equipmentName + ' (' + t.equipmentInventoryNumber + ')'}">Equipment</a>
+                    </td>
+                    <td th:text="${t.reporterName}">Reporter</td>
+                    <td th:text="${t.assigneeName != null ? t.assigneeName : #messages.msg('tickets.unassigned')}">Assignee</td>
+                    <td>
+                        <span class="badge" th:classappend="'badge-priority-' + ${t.priority.name().toLowerCase()}"
+                              th:text="#{${'TicketPriority.' + t.priority.name()}}">MED</span>
+                    </td>
+                    <td>
+                        <span class="badge" th:classappend="'badge-' + ${t.status.name().toLowerCase()}"
+                              th:text="#{${'TicketStatus.' + t.status.name()}}">STATUS</span>
+                    </td>
+                    <td th:text="${#temporals.format(t.createdAt, 'dd.MM.yyyy HH:mm')}">Date</td>
+                    <td>
+                        <a th:href="@{/tickets/{id}(id=${t.id})}" class="btn btn-secondary btn-sm" th:text="#{tickets.view}">View</a>
+                    </td>
+                </tr>
+                <tr th:if="${page.empty}">
+                    <td colspan="9" style="text-align:center; padding:2rem; color:var(--text-secondary);">
+                        Заявки не найдены / No tickets found
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="pagination" th:if="${page.totalPages > 1}">
+        <a th:if="${page.hasPrevious()}"
+           th:href="@{/tickets(page=${page.number - 1}, size=${page.size}, status=${status}, priority=${priority}, assigneeId=${assigneeId}, q=${q})}"
+           class="page-link">&laquo;</a>
+
+        <span th:each="p : ${#numbers.sequence(0, page.totalPages - 1)}">
+            <a th:href="@{/tickets(page=${p}, size=${page.size}, status=${status}, priority=${priority}, assigneeId=${assigneeId}, q=${q})}"
+               class="page-link"
+               th:classappend="${p == page.number ? 'active' : ''}"
+               th:text="${p + 1}">1</a>
+        </span>
+
+        <a th:if="${page.hasNext()}"
+           th:href="@{/tickets(page=${page.number + 1}, size=${page.size}, status=${status}, priority=${priority}, assigneeId=${assigneeId}, q=${q})}"
+           class="page-link">&raquo;</a>
+    </div>
+</section>
+</html>

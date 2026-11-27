@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(#{equipment.edit.title}, ~{::section})}">
+<section>
+    <div class="page-header">
+        <h1 class="page-title" th:text="#{equipment.edit.title}">Edit Equipment</h1>
+        <a th:href="@{/equipment/{id}(id=${equipmentId})}" class="btn btn-secondary btn-sm" th:text="#{ticket.cancel}">Cancel</a>
+    </div>
+
+    <div class="card" style="max-width:720px; margin:0 auto;">
+        <form method="post" th:action="@{/equipment/{id}/edit(id=${equipmentId})}" th:object="${equipmentForm}">
+            <input type="hidden" th:field="*{version}">
+
+            <div class="form-group">
+                <label class="form-label" for="inventoryNumber" th:text="#{equipment.inventory_number}">Inv #</label>
+                <input class="form-control" type="text" id="inventoryNumber" th:field="*{inventoryNumber}" required maxlength="50">
+                <div class="form-error" th:if="${#fields.hasErrors('inventoryNumber')}" th:errors="*{inventoryNumber}">Error</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="name" th:text="#{equipment.name}">Name</label>
+                <input class="form-control" type="text" id="name" th:field="*{name}" required maxlength="150">
+                <div class="form-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Error</div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <div class="form-group">
+                    <label class="form-label" for="type" th:text="#{equipment.type}">Type</label>
+                    <select class="form-control" id="type" th:field="*{type}" required>
+                        <option th:each="tp : ${types}" th:value="${tp}"
+                                th:text="#{${'EquipmentType.' + tp.name()}}"></option>
+                    </select>
+                    <div class="form-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}">Error</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="status" th:text="#{equipment.status}">Status</label>
+                    <select class="form-control" id="status" th:field="*{status}" required>
+                        <option th:each="st : ${statuses}" th:value="${st}"
+                                th:text="#{${'EquipmentStatus.' + st.name()}}"></option>
+                    </select>
+                    <div class="form-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">Error</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="serialNumber" th:text="#{equipment.serial_number}">Serial #</label>
+                <input class="form-control" type="text" id="serialNumber" th:field="*{serialNumber}" required maxlength="100">
+                <div class="form-error" th:if="${#fields.hasErrors('serialNumber')}" th:errors="*{serialNumber}">Error</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="location" th:text="#{equipment.location}">Location</label>
+                <input class="form-control" type="text" id="location" th:field="*{location}" required maxlength="150">
+                <div class="form-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}">Error</div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <div class="form-group">
+                    <label class="form-label" for="ownerId" th:text="#{equipment.owner}">Owner</label>
+                    <select class="form-control" id="ownerId" th:field="*{ownerId}">
+                        <option value="" th:text="#{equipment.unassigned}">Unassigned</option>
+                        <option th:each="u : ${users}" th:value="${u.id}"
+                                th:text="${u.fullName + ' (' + u.department + ')'}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="purchasedAt" th:text="#{equipment.purchased_at}">Purchase Date</label>
+                    <input class="form-control" type="date" id="purchasedAt" th:field="*{purchasedAt}">
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1.5rem;">
+                <a th:href="@{/equipment/{id}(id=${equipmentId})}" class="btn btn-secondary" th:text="#{ticket.cancel}">Cancel</a>
+                <button type="submit" class="btn btn-primary" th:text="#{ticket.save}">Save</button>
+            </div>
+        </form>
+    </div>
+</section>
+</html>
