@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="images/logo.png" alt="WorkTrack Logo" width="180"/>
-</p>
-
 # WorkTrack
 
 [![Java CI with Gradle](https://github.com/Timer2334/work-track/actions/workflows/ci.yml/badge.svg)](https://github.com/Timer2334/work-track/actions/workflows/ci.yml)
